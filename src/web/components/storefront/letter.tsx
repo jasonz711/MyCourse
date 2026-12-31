@@ -1,6 +1,6 @@
 export function Letter() {
   return (
-    <section id="letter" className="pt-[26px] pb-2">
+    <section id="letter" className="scroll-mt-20 pt-[26px] pb-2">
       <div className="mx-auto max-w-[640px] px-6">
         <h2 className="mb-[18px] text-3xl">Why I built this</h2>
         <p className="mb-4 max-w-[60ch]">

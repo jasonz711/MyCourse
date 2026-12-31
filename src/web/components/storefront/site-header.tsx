@@ -4,7 +4,7 @@ import type { Messages } from "@/lib/i18n";
 
 export function SiteHeader({ messages }: { messages: Messages }) {
   return (
-    <header className="border-b border-line bg-paper">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper">
       <div className="mx-auto flex h-16 max-w-[1040px] items-center gap-7 px-6">
         <Link href="/" className="flex items-center gap-2.5 font-serif text-xl no-underline">
           <span

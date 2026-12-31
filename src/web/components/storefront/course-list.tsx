@@ -36,7 +36,7 @@ export async function CoursesSection() {
   }
 
   return (
-    <section id="courses" className="pt-16">
+    <section id="courses" className="scroll-mt-20 pt-16">
       <div className="mx-auto max-w-[1040px] px-6">
         <div className="mb-[18px] flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="text-3xl">What I teach</h2>
