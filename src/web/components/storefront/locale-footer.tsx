@@ -1,10 +1,10 @@
-import { cookies } from "next/headers";
-import { getMessages, normalizeLocale } from "@/lib/i18n";
+"use client";
+
+import { getMessages, useLocale } from "@/lib/i18n";
 import { SiteFooter } from "./site-footer";
 
-/** Reads the locale cookie server-side; wrapped in <Suspense> by the page. */
-export async function LocaleFooter() {
-  const cookieStore = await cookies();
-  const messages = getMessages(normalizeLocale(cookieStore.get("locale")?.value));
-  return <SiteFooter messages={messages} />;
+/** Footer chrome in the visitor's locale (see useLocale for static-host notes). */
+export function LocaleFooter() {
+  const locale = useLocale();
+  return <SiteFooter messages={getMessages(locale)} />;
 }

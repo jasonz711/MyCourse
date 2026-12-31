@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh.json";
 
@@ -22,4 +23,26 @@ export function getMessages(locale: Locale): Messages {
 
 export function normalizeLocale(value?: string | null): Locale {
   return locales.includes(value as Locale) ? (value as Locale) : defaultLocale;
+}
+
+/** Reads the `locale` cookie in the browser. */
+function readLocaleCookie(): Locale {
+  if (typeof document === "undefined") return defaultLocale;
+  const match = document.cookie.match(/(?:^|;\s*)locale=([^;]*)/);
+  return normalizeLocale(match?.[1]);
+}
+
+const subscribe = () => () => {};
+
+/**
+ * Locale for chrome strings. GitHub Pages serves a fully static export
+ * (no server runtime), so the locale cookie is resolved client-side after
+ * hydration; the prerendered HTML always contains the default locale.
+ */
+export function useLocale(): Locale {
+  return useSyncExternalStore(
+    subscribe,
+    readLocaleCookie,
+    () => defaultLocale,
+  );
 }
