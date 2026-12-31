@@ -20,9 +20,9 @@ export function SiteHeader({ messages }: { messages: Messages }) {
           <a href="#letter" className="text-ink-soft hover:text-ink">
             {messages.nav.about}
           </a>
-          <a href="/login" className="text-ink-soft hover:text-ink">
+          <Link href="/login" className="text-ink-soft hover:text-ink">
             {messages.nav.signIn}
-          </a>
+          </Link>
         </nav>
       </div>
     </header>

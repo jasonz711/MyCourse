@@ -9,6 +9,9 @@ const githubPages = process.env.GITHUB_PAGES === "true";
 const basePath = githubPages ? process.env.BASE_PATH || undefined : undefined;
 
 const nextConfig: NextConfig = {
+  // Directory-style URLs (/login/) so GitHub Pages static serving resolves
+  // extensionless paths; the export otherwise writes login.html only.
+  trailingSlash: true,
   ...(githubPages ? {} : { cacheComponents: true, partialPrefetching: true }),
   ...(githubPages
     ? {
