@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/*
+ * Placeholder brand theme (design doc §8.1). The TS mirror lives in lib/theme.ts —
+ * keep both in sync when the real brand lands. Colors match docs/mockups/v1.html.
+ */
+@theme {
+  --color-paper: #fbf9f3;
+  --color-card: #ffffff;
+  --color-ink: #151a26;
+  --color-ink-soft: #5d6270;
+  --color-line: #e6e2d6;
+  --color-hl: #ffe45c;
+  --color-hl-soft: #fff6c9;
+  --color-pink: #fbdce4;
+  --color-night: #0f131d;
+  --color-night-2: #161b28;
+  --color-night-line: #2a3040;
+  --color-on-night: #f2efe6;
+  --color-on-night-soft: #98a0ae;
+
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-young-serif), Georgia, "Times New Roman", serif;
+  --font-hand: var(--font-caveat), cursive;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@utility hl {
+  background: var(--color-hl);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.18em;
+  border-radius: 2px;
+}
+
+@utility btn {
+  display: inline-block;
+  border-radius: 8px;
+  border: 1.5px solid var(--color-ink);
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@utility btn-primary {
+  background: var(--color-hl);
+  color: var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+
+  &:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--color-ink);
+  }
+}
+
+@utility btn-ghost {
+  background: transparent;
+  border-color: var(--color-line);
+
+  &:hover {
+    border-color: var(--color-ink);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+}

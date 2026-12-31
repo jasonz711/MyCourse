@@ -1,0 +1,12 @@
+{
+  "nav": {
+    "courses": "Courses",
+    "about": "About",
+    "signIn": "Sign in"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "refund": "Refund policy",
+    "contact": "Questions? Email me — I answer."
+  }
+}

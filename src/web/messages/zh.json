@@ -1,0 +1,12 @@
+{
+  "nav": {
+    "courses": "课程",
+    "about": "关于",
+    "signIn": "登录"
+  },
+  "footer": {
+    "privacy": "隐私政策",
+    "refund": "退款政策",
+    "contact": "有问题？给我写信——我会回复。"
+  }
+}

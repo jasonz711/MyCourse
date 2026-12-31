@@ -1,0 +1,61 @@
+# --- Docs & AI/agent related (ignored per repo policy) ---
+docs/
+AGENTS.md
+.agents/
+.codex/
+.claude/
+.cursor/
+.aider*
+*.md
+!README.md
+
+# --- .NET ---
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+[Tt]est[Rr]esult*/
+
+# --- Next.js / Node ---
+node_modules/
+.next/
+out/
+build/
+dist/
+.turbo/
+.eslintcache
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Env & secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Misc ---
+.DS_Store
+Thumbs.db
+
+# playwright browsers (local verification)
+.ms-playwright/
+# --- Playwright artifacts ---
+test-results/
+playwright-report/
+playwright/.cache/
+.auth/
+blob-report/
+
+# --- Vercel ---
+.vercel/
+
+# --- Coverage & logs ---
+coverage/
+*.log
+
+# --- Secrets / local-only config ---
+*.local.json
+secrets*.json
+*.pem
