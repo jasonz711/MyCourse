@@ -55,10 +55,32 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
 
-  return (await response.json()) as T;
+  // Some endpoints (e.g. magic-link) answer 200 with an empty body.
+  const text = await response.text();
+  return (text.length > 0 ? JSON.parse(text) : undefined) as T;
 }
 
 /** Published course catalog for the storefront (public endpoint). */
 export function fetchPublishedCourses(): Promise<CourseSummary[]> {
   return request<CourseSummary[]>("/api/v1/courses", { cache: "no-store" });
 }
+/**
+ * Requests a one-time magic-link sign-in email (design doc §4.1, §5.2).
+ * The endpoint always answers 200 for valid input (no account enumeration),
+ * so a resolved promise means the email is on its way; non-OK responses
+ * (e.g. 429 rate limit) throw ApiError.
+ */
+export async function requestMagicLink(email: string): Promise<void> {
+  await request<unknown>("/api/v1/auth/magic-link", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+}
+
+/**
+ * Entry point of the Google OAuth flow (design doc §5.3). Full-page navigation:
+ * the API redirects to Google and back, setting the session cookie on the API
+ * domain. Not a fetch — the browser must follow the redirects.
+ */
+export const googleSignInStartUrl = `${API_BASE}/api/v1/auth/google/start`;

@@ -8,5 +8,23 @@
     "privacy": "Privacy",
     "refund": "Refund policy",
     "contact": "Questions? Email me — I answer."
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "No passwords here. I'll email you a one-time link.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@company.com",
+    "submit": "Email me a sign-in link",
+    "submitting": "Sending…",
+    "or": "or",
+    "google": "Continue with Google",
+    "finePrint": "The link expires in 15 minutes and can only be used once.",
+    "handNote": "if the email doesn't arrive, check spam — or ping me directly",
+    "back": "← Back to courses",
+    "sentTitle": "Check your email",
+    "sentBody": "A one-time sign-in link is on its way. If you don't have an account yet, one gets created the first time you use the link.",
+    "changeEmail": "Use a different email",
+    "errorGeneric": "That didn't go through — please try again.",
+    "errorRateLimited": "Too many attempts. Please wait a few minutes and try again."
   }
 }

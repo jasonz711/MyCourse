@@ -8,5 +8,23 @@
     "privacy": "隐私政策",
     "refund": "退款政策",
     "contact": "有问题？给我写信——我会回复。"
+  },
+  "login": {
+    "title": "登录",
+    "subtitle": "这里没有密码——我会给你发一封一次性登录链接。",
+    "emailLabel": "邮箱地址",
+    "emailPlaceholder": "you@company.com",
+    "submit": "给我发登录链接",
+    "submitting": "发送中…",
+    "or": "或",
+    "google": "使用 Google 继续",
+    "finePrint": "链接 15 分钟内有效，且只能使用一次。",
+    "handNote": "收不到邮件？看看垃圾邮件——或者直接给我写信",
+    "back": "← 返回课程",
+    "sentTitle": "请查收邮件",
+    "sentBody": "一次性登录链接已在路上。如果还没有账号，首次使用链接时会自动创建。",
+    "changeEmail": "换个邮箱",
+    "errorGeneric": "发送失败——请稍后再试。",
+    "errorRateLimited": "尝试次数过多，请几分钟后再试。"
   }
 }
