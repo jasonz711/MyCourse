@@ -63,6 +63,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (text.length > 0 ? JSON.parse(text) : undefined) as T;
 }
 
+/** Current-user shape returned by GET /api/v1/me (design doc §4.2). */
+export interface Me {
+  id: string;
+  email: string;
+  name: string | null;
+  role: string;
+}
+
+/** Current session user. Throws ApiError (401) when there is no valid session cookie. */
+export function fetchMe(): Promise<Me> {
+  return request<Me>("/api/v1/me");
+}
+
+/** Revokes the session server-side and clears the cookie (design doc §4.2). */
+export async function signOut(): Promise<void> {
+  await request<unknown>("/api/v1/auth/logout", { method: "POST" });
+}
+
 /** Published course catalog for the storefront (public endpoint). */
 export function fetchPublishedCourses(): Promise<CourseSummary[]> {
   return request<CourseSummary[]>("/api/v1/courses", { cache: "no-store" });

@@ -2,7 +2,9 @@
   "nav": {
     "courses": "Courses",
     "about": "About",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "myCourses": "My courses",
+    "signOut": "Sign out"
   },
   "footer": {
     "privacy": "Privacy",

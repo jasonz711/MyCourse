@@ -31,7 +31,15 @@ export async function CoursesSection() {
   } catch (error) {
     // API unreachable (pre-launch or outage): keep the page alive with
     // placeholder rows rather than showing an error to visitors.
-    console.error("fetchPublishedCourses failed; showing placeholders", error);
+    //
+    // During `next build`, static generation rejects every cache: "no-store"
+    // fetch at prerender completion (digest HANGING_PROMISE_REJECTION) — that
+    // is Next.js's expected deopt-to-dynamic signal for no-store data, not an
+    // outage, so don't log it as one. At request time the fetch runs for real.
+    const digest = (error as { digest?: string } | null)?.digest;
+    if (digest !== "HANGING_PROMISE_REJECTION") {
+      console.error("fetchPublishedCourses failed; showing placeholders", error);
+    }
     courses = PLACEHOLDER_COURSES;
   }
 

@@ -1,8 +1,30 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { brand } from "@/lib/theme";
 import type { Messages } from "@/lib/i18n";
+import { loadSession, signOutAndClear, useSession } from "@/lib/session";
 
 export function SiteHeader({ messages }: { messages: Messages }) {
+  const { status } = useSession();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  // Probe the session cookie once per mount. The API stays the only gate —
+  // this only decides which nav links to offer.
+  useEffect(() => {
+    loadSession();
+  }, []);
+
+  const handleSignOut = async () => {
+    await signOutAndClear();
+    // Protected pages (/my-courses, course player) no longer make sense
+    // signed out — land on the storefront instead of a 401 prompt.
+    if (pathname !== "/") router.replace("/");
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper">
       <div className="mx-auto flex h-16 max-w-[1040px] items-center gap-7 px-6">
@@ -20,9 +42,24 @@ export function SiteHeader({ messages }: { messages: Messages }) {
           <a href="#letter" className="text-ink-soft hover:text-ink">
             {messages.nav.about}
           </a>
-          <Link href="/login" className="text-ink-soft hover:text-ink">
-            {messages.nav.signIn}
-          </Link>
+          {status === "authenticated" ? (
+            <>
+              <Link href="/my-courses" className="text-ink-soft hover:text-ink">
+                {messages.nav.myCourses}
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="cursor-pointer text-ink-soft hover:text-ink"
+              >
+                {messages.nav.signOut}
+              </button>
+            </>
+          ) : (
+            <Link href="/login" className="text-ink-soft hover:text-ink">
+              {messages.nav.signIn}
+            </Link>
+          )}
         </nav>
       </div>
     </header>
