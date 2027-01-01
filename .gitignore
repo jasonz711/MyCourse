@@ -59,3 +59,6 @@ coverage/
 *.local.json
 secrets*.json
 *.pem
+
+# Local dev secrets (never commit connection strings with passwords)
+src/api/Api/appsettings.Development.json
