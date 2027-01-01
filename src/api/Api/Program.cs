@@ -41,6 +41,8 @@ builder.Services.AddScoped<StripeWebhookHandler>();
 builder.Services.AddSingleton<IStreamService, NotImplementedStreamService>();
 builder.Services.AddHttpClient<IEmailSender, ResendEmailSender>(client => client.BaseAddress = new Uri("https://api.resend.com/"));
 builder.Services.AddHttpClient<StripeCheckoutService>();
+// Bare HttpClient for admin-initiated third-party calls (e.g. Cloudflare Stream upload tickets).
+builder.Services.AddHttpClient();
 
 // CORS allow-list of storefront origins (design doc §10; secrets never in repo).
 var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];

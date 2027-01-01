@@ -16,6 +16,9 @@ public sealed class CloudflareOptions
     public string AccountId { get; init; } = "";
     public string ApiToken { get; init; } = "";
     public string StreamGatewayUrl { get; init; } = "";
+
+    /// <summary>Max duration (seconds) reserved per Stream direct-upload ticket (design doc §7.1).</summary>
+    public int DirectUploadMaxDurationSeconds { get; init; } = 3600;
 }
 
 public sealed class ResendOptions

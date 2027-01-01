@@ -36,6 +36,16 @@ public static class AdminEndpoints
         {
             ValidateCourseRequest(request);
             using var connection = connectionFactory.CreateOpenConnection();
+
+            var slug = request.Slug.Trim().ToLowerInvariant();
+            var slugExists = await connection.ExecuteScalarAsync<bool>(
+                "SELECT EXISTS (SELECT 1 FROM courses WHERE slug = @slug)",
+                new { slug });
+            if (slugExists)
+            {
+                throw new ApiException(StatusCodes.Status409Conflict, ApiErrorCodes.Conflict, "A course with this slug already exists.");
+            }
+
             var id = await connection.ExecuteScalarAsync<Guid>(
                 """
                 INSERT INTO courses (slug, title, summary, description, level, price_cents, currency, sort_order)
@@ -45,7 +55,7 @@ public static class AdminEndpoints
                 """,
                 new
                 {
-                    slug = request.Slug.Trim().ToLowerInvariant(),
+                    slug,
                     request.Title,
                     request.Summary,
                     request.Description,
@@ -188,7 +198,7 @@ public static class AdminEndpoints
             }
 
             var lessons = await connection.QueryAsync<LessonRow>(
-                "SELECT id, title, position FROM lessons WHERE course_id = @courseId ORDER BY position",
+                "SELECT id, title, position, stream_asset_id AS streamAssetId FROM lessons WHERE course_id = @courseId ORDER BY position",
                 new { courseId });
 
             return Results.Ok(lessons);
@@ -230,6 +240,43 @@ public static class AdminEndpoints
                 : Results.NoContent();
         }).RequireAuth().RequireAdmin();
 
+        group.MapPost("/lessons/{lessonId:guid}/video", async (
+            Guid lessonId,
+            IDbConnectionFactory connectionFactory,
+            IOptions<CloudflareOptions> cloudflareOptions,
+            IHttpClientFactory httpClientFactory,
+            HttpContext httpContext,
+            CancellationToken cancellationToken) =>
+        {
+            var cloudflare = cloudflareOptions.Value;
+            if (string.IsNullOrWhiteSpace(cloudflare.AccountId) || string.IsNullOrWhiteSpace(cloudflare.ApiToken))
+            {
+                throw new ApiException(StatusCodes.Status501NotImplemented, ApiErrorCodes.NotImplemented,
+                    "Cloudflare Stream is not configured; cannot issue a direct-upload ticket (design doc §7.1).");
+            }
+
+            using var connection = connectionFactory.CreateOpenConnection();
+            var lessonExists = await connection.ExecuteScalarAsync<bool>(
+                "SELECT EXISTS (SELECT 1 FROM lessons WHERE id = @lessonId)",
+                new { lessonId });
+
+            if (!lessonExists)
+            {
+                return Results.Json(new ApiErrorResponse(new ApiError(ApiErrorCodes.NotFound, "Lesson not found.")), statusCode: StatusCodes.Status404NotFound);
+            }
+
+            var maxDurationSeconds = cloudflare.DirectUploadMaxDurationSeconds > 0 ? cloudflare.DirectUploadMaxDurationSeconds : 3600;
+            var (assetId, uploadUrl) = await CreateDirectUploadTicketAsync(httpClientFactory, cloudflare, maxDurationSeconds, cancellationToken);
+
+            // Store the asset id on the lesson; the one-time upload URL is never persisted (architecture rule 4).
+            await connection.ExecuteAsync(
+                "UPDATE lessons SET stream_asset_id = @streamAssetId WHERE id = @lessonId",
+                new { streamAssetId = assetId, lessonId });
+
+            LogAdmin(httpContext, "Admin {AdminEmail} issued a Stream upload ticket for lesson {LessonId} (asset {AssetId}).", httpContext.GetCurrentUser().Email, lessonId, assetId);
+            return Results.Ok(new VideoUploadTicketDto(assetId, uploadUrl, maxDurationSeconds));
+        }).RequireAuth().RequireAdmin();
+
         group.MapGet("/courses/{courseId:guid}/students", async (
             Guid courseId,
             IDbConnectionFactory connectionFactory,
@@ -252,8 +299,15 @@ public static class AdminEndpoints
         return group;
     }
 
-    private static void ValidateCourseRequest(AdminCourseCreateRequest request) =>
+    private static void ValidateCourseRequest(AdminCourseCreateRequest request)
+    {
         ValidateCourseRequestParts(request.Title, request.Summary, request.Description, request.Level, request.PriceCents);
+
+        if (string.IsNullOrWhiteSpace(request.Slug))
+        {
+            throw new ApiException(StatusCodes.Status400BadRequest, ApiErrorCodes.Validation, "slug is required.");
+        }
+    }
 
     private static void ValidateCourseRequestParts(string? title, string? summary, string? description, string? level, int priceCents)
     {
@@ -271,6 +325,48 @@ public static class AdminEndpoints
 
     private static void LogAdmin(HttpContext httpContext, string message, params object[] args) =>
         httpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Api.Admin").LogInformation(message, args);
+
+    /// <summary>
+    /// Issues a short-lived Cloudflare Stream direct-upload ticket (design doc §7.1). The client
+    /// POSTs the video file to the one-time upload URL; the API never proxies large uploads.
+    /// </summary>
+    private static async Task<(string AssetId, string UploadUrl)> CreateDirectUploadTicketAsync(
+        IHttpClientFactory httpClientFactory,
+        CloudflareOptions cloudflare,
+        int maxDurationSeconds,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"https://api.cloudflare.com/client/v4/accounts/{cloudflare.AccountId}/stream/direct_upload")
+        {
+            Content = JsonContent.Create(new { maxDurationSeconds }),
+        };
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", cloudflare.ApiToken);
+
+        using var response = await httpClientFactory.CreateClient("cloudflare-stream").SendAsync(request, cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new ApiException(StatusCodes.Status502BadGateway, ApiErrorCodes.Internal, "Cloudflare Stream direct-upload ticket creation failed.");
+        }
+
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(body);
+            var result = document.RootElement.GetProperty("result");
+            var assetId = result.GetProperty("uid").GetString();
+            var uploadUrl = result.GetProperty("uploadURL").GetString();
+            if (string.IsNullOrEmpty(assetId) || string.IsNullOrEmpty(uploadUrl))
+            {
+                throw new ApiException(StatusCodes.Status502BadGateway, ApiErrorCodes.Internal, "Cloudflare Stream direct-upload ticket creation failed.");
+            }
+
+            return (assetId, uploadUrl);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            throw new ApiException(StatusCodes.Status502BadGateway, ApiErrorCodes.Internal, "Cloudflare Stream direct-upload ticket creation failed.");
+        }
+    }
 
     private static async Task<string> CreateStripeProductAsync(HttpClient httpClient, StripeOptions stripe, string name, string description, CancellationToken cancellationToken)
     {
@@ -315,7 +411,7 @@ public static class AdminEndpoints
         bool Published, int SortOrder, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
     private sealed record StudentRow(Guid UserId, string Email, string? Name, DateTimeOffset PurchasedAt);
-    private sealed record LessonRow(Guid Id, string Title, int Position);
+    private sealed record LessonRow(Guid Id, string Title, int Position, string? StreamAssetId);
 
     private sealed record CourseRow(string Slug, string Title, string Summary, string Description, int PriceCents, string Currency, string? StripePriceId);
 }
