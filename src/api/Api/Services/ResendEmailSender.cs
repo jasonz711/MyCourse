@@ -22,6 +22,11 @@ public sealed class ResendEmailSender(HttpClient httpClient, IOptions<ResendOpti
             new { from = settings.FromEmail, to = new[] { to }, subject, html = htmlBody },
             cancellationToken);
 
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
+            logger.LogError("Resend rejected the send ({Status}): {Body}", (int)response.StatusCode, errorBody);
+        }
         response.EnsureSuccessStatusCode();
     }
 }

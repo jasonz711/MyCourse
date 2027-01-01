@@ -26,5 +26,14 @@
     "changeEmail": "Use a different email",
     "errorGeneric": "That didn't go through — please try again.",
     "errorRateLimited": "Too many attempts. Please wait a few minutes and try again."
+  },
+  "myCourses": {
+    "title": "My courses",
+    "loading": "Loading…",
+    "emptyTitle": "No courses yet",
+    "emptyBody": "Once you buy a course it shows up here.",
+    "browse": "Browse courses",
+    "errorAuth": "Please sign in to see your courses.",
+    "errorGeneric": "Couldn't load your courses — please try again."
   }
 }

@@ -33,4 +33,11 @@ public sealed class AuthOptions
     public string GoogleClientId { get; init; } = "";
     public string GoogleClientSecret { get; init; } = "";
     public string GoogleRedirectUri { get; init; } = "";
+
+    /// <summary>
+    /// Public origin of the storefront (design doc §10). The API and web app run on
+    /// different origins in dev (:5000 vs :3000); when set, the magic-link verify
+    /// endpoint bounces to this origin after setting the session cookie.
+    /// </summary>
+    public string StorefrontUrl { get; init; } = "";
 }

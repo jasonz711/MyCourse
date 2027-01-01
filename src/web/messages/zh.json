@@ -26,5 +26,14 @@
     "changeEmail": "换个邮箱",
     "errorGeneric": "发送失败——请稍后再试。",
     "errorRateLimited": "尝试次数过多，请几分钟后再试。"
+  },
+  "myCourses": {
+    "title": "我的课程",
+    "loading": "加载中…",
+    "emptyTitle": "还没有课程",
+    "emptyBody": "购买课程后，它们会显示在这里。",
+    "browse": "浏览课程",
+    "errorAuth": "请先登录以查看你的课程。",
+    "errorGeneric": "无法加载你的课程——请稍后再试。"
   }
 }

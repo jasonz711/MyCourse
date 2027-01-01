@@ -68,7 +68,7 @@ public static class AuthEndpoints
                 rawToken,
                 SessionCookie.Build(environment, authOptions.Value));
 
-            return Results.LocalRedirect(SanitizeNext(next));
+            return RedirectToStorefront(authOptions.Value, SanitizeNext(next));
         });
 
         // Google OAuth (design doc §5.3) — not implemented in the scaffold.
@@ -114,6 +114,17 @@ public static class AuthEndpoints
         Results.Json(
             new ApiErrorResponse(new ApiError(ApiErrorCodes.NotImplemented, "Google sign-in is not implemented yet.")),
             statusCode: StatusCodes.Status501NotImplemented);
+
+    /// <summary>
+    /// Post-verify bounce. With Auth:StorefrontUrl configured (storefront and API on
+    /// separate origins) redirect to the configured origin; otherwise a local relative
+    /// redirect. The path is always a sanitised same-site relative path and the origin
+    /// comes from server config only, so this cannot be abused for open redirects.
+    /// </summary>
+    private static IResult RedirectToStorefront(AuthOptions options, string next) =>
+        !string.IsNullOrWhiteSpace(options.StorefrontUrl)
+            ? Results.Redirect($"{options.StorefrontUrl.TrimEnd('/')}{next}")
+            : Results.LocalRedirect(next);
 
     internal static string SanitizeNext(string? next) =>
         !string.IsNullOrWhiteSpace(next) && next.StartsWith('/') && !next.StartsWith("//") && !next.Contains('\\')

@@ -38,6 +38,9 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
+    // The session cookie is host-scoped but the storefront (:3000) calls the API
+    // (:5000) cross-origin, so cookies are only sent with credentials included.
+    credentials: "include",
     headers: { Accept: "application/json", ...init?.headers },
   });
 
@@ -76,6 +79,14 @@ export async function requestMagicLink(email: string): Promise<void> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email }),
   });
+}
+
+/**
+ * Courses the signed-in user owns via paid orders (design doc §4.2). 401 when
+ * there is no valid session cookie — callers surface the sign-in prompt.
+ */
+export function fetchMyCourses(): Promise<CourseSummary[]> {
+  return request<CourseSummary[]>("/api/v1/my-courses");
 }
 
 /**

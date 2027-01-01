@@ -39,7 +39,7 @@ builder.Services.AddScoped<MagicLinkService>();
 builder.Services.AddScoped<StripeCheckoutService>();
 builder.Services.AddScoped<StripeWebhookHandler>();
 builder.Services.AddSingleton<IStreamService, NotImplementedStreamService>();
-builder.Services.AddHttpClient<IEmailSender, ResendEmailSender>();
+builder.Services.AddHttpClient<IEmailSender, ResendEmailSender>(client => client.BaseAddress = new Uri("https://api.resend.com/"));
 builder.Services.AddHttpClient<StripeCheckoutService>();
 
 // CORS allow-list of storefront origins (design doc §10; secrets never in repo).
