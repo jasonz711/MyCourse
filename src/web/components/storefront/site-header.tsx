@@ -36,12 +36,12 @@ export function SiteHeader({ messages }: { messages: Messages }) {
           {brand.name}
         </Link>
         <nav className="ml-auto flex items-center gap-5 text-[14.5px]">
-          <a href="#courses" className="text-ink-soft hover:text-ink">
+          <Link href="/#courses" className="text-ink-soft hover:text-ink">
             {messages.nav.courses}
-          </a>
-          <a href="#letter" className="text-ink-soft hover:text-ink">
+          </Link>
+          <Link href="/#letter" className="text-ink-soft hover:text-ink">
             {messages.nav.about}
-          </a>
+          </Link>
           {status === "authenticated" ? (
             <>
               <Link href="/my-courses" className="text-ink-soft hover:text-ink">

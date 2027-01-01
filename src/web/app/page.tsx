@@ -5,6 +5,7 @@ import { Hero } from "@/components/storefront/hero";
 import { SquiggleDivider } from "@/components/storefront/squiggle-divider";
 import { Letter } from "@/components/storefront/letter";
 import { CoursesSection } from "@/components/storefront/course-list";
+import { ScrollToHash } from "@/components/storefront/scroll-to-hash";
 import { Faq } from "@/components/storefront/faq";
 
 export default function HomePage() {
@@ -13,6 +14,7 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <LocaleHeader />
       </Suspense>
+      <ScrollToHash />
       <main>
         <Hero />
         <SquiggleDivider />
