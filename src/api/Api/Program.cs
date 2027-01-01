@@ -17,6 +17,10 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear(); // Trust the platform proxy; narrow this if self-hosted.
 });
 
+// JSON wire contract is snake_case (matches DB columns and the web typed client; design doc §4).
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.PropertyNamingPolicy = SnakeCaseNamingPolicy.Instance);
+
 // Options (env-backed; see .env.example and design doc §10).
 builder.Services.Configure<StripeOptions>(builder.Configuration.GetSection(StripeOptions.SectionName));
 builder.Services.Configure<CloudflareOptions>(builder.Configuration.GetSection(CloudflareOptions.SectionName));
