@@ -83,3 +83,35 @@ startup sets `role='admin'` for that email. Further role changes are DB-only in 
 - Scripts live in `src/api/Db/Migrations/` (`001__init.sql`, `002__...`). DbUp runs them
   on API startup; add new numbered scripts rather than editing applied ones. Never write a
   downgrade for prod.
+
+## Deploying to Render (Docker)
+
+The `Dockerfile` is multi-stage and Render-ready: the entrypoint binds Kestrel to the
+platform-injected `$PORT` (Render default 10000), and the container runs as non-root.
+
+1. **Create a Web Service** → environment **Docker**, root directory `src/api`
+   (the Docker build context is `src/api/`, not the repo root).
+2. **Env vars:** set everything from `.env.example` as Render environment variables
+   (`CONNECTIONSTRINGS__POSTGRES`, `STRIPE__*`, `RESEND__*`, `CLOUDFLARE__*`,
+   `AUTH__*`, `ADMINEMAIL__SEED`). `ASPNETCORE_ENVIRONMENT` defaults to `Production`
+   in the image, which enables the fail-fast config check.
+3. **Health check path:** `/api/v1/health` (returns 503 while the DB is unreachable,
+   so Render may restart during a database outage — expected).
+4. DbUp runs migrations on startup; a redeploy applies pending scripts.
+5. Local smoke test: `docker build -t api .` then
+   `docker run --rm -p 8080:8080 --env-file .env api` (defaults to 8080 with no
+   `PORT` set; pass `-e PORT=10000 -p 10000:10000` to simulate Render).
+
+## Deploying to Azure App Service for Containers
+
+No Dockerfile changes are needed — the image is port-agnostic. The entrypoint resolves
+the listen port as `ASPNETCORE_URLS` > `$PORT` > `$WEBSITES_PORT` > 8080, and
+App Service probes 8080 by default, so it works out of the box. To use a different port,
+set the `WEBSITES_PORT` app setting (or `ASPNETCORE_URLS` directly).
+
+1. Configure the same env-var inventory from `.env.example` as App Service application
+   settings (`CONNECTIONSTRINGS__POSTGRES`, `STRIPE__*`, `RESEND__*`,
+   `CLOUDFLARE__*`, `AUTH__*`, `ADMINEMAIL__SEED`). `ASPNETCORE_ENVIRONMENT` is
+   `Production` in the image, enabling the fail-fast config check.
+2. Stripe webhook endpoint stays `https://<app-host>/api/v1/stripe/webhook`.
+3. Health check: `/api/v1/health`; DbUp runs migrations on startup as usual.
