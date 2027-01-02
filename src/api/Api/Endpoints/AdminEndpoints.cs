@@ -19,8 +19,8 @@ public static class AdminEndpoints
             using var connection = connectionFactory.CreateOpenConnection();
             var rows = await connection.QueryAsync<AdminCourseRow>(
                 """
-                SELECT id, slug, title, summary, description, level, price_cents, currency,
-                       stripe_price_id, published, sort_order, created_at, updated_at
+                SELECT id, slug, title, summary, description, level, price_cents AS "PriceCents", currency,
+                       stripe_price_id AS "StripePriceId", published, sort_order, created_at AS "CreatedAt", updated_at AS "UpdatedAt"
                 FROM courses
                 ORDER BY sort_order, created_at
                 """);
@@ -123,7 +123,7 @@ public static class AdminEndpoints
         {
             using var connection = connectionFactory.CreateOpenConnection();
             var course = await connection.QueryFirstOrDefaultAsync<CourseRow?>(
-                "SELECT slug, title, summary, description, price_cents, currency, stripe_price_id FROM courses WHERE id = @id",
+                "SELECT slug, title, summary, description, price_cents AS \"PriceCents\", currency, stripe_price_id AS \"StripePriceId\" FROM courses WHERE id = @id",
                 new { id });
 
             if (course is null)
@@ -285,12 +285,12 @@ public static class AdminEndpoints
             using var connection = connectionFactory.CreateOpenConnection();
             var rows = await connection.QueryAsync<StudentRow>(
                 """
-                SELECT u.id AS user_id, u.email, u.name, MIN(o.created_at) AS purchased_at
+                SELECT u.id AS "UserId", u.email, u.name, MIN(o.created_at) AS "PurchasedAt"
                 FROM orders o
                 JOIN users u ON u.id = o.user_id
                 WHERE o.course_id = @courseId
                 GROUP BY u.id, u.email, u.name
-                ORDER BY purchased_at DESC
+                ORDER BY MIN(o.created_at) DESC
                 """, new { courseId });
 
             return Results.Ok(rows.Select(r => new StudentDto(r.UserId, r.Email, r.Name, r.PurchasedAt)).ToList());

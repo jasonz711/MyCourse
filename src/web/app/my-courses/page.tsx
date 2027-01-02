@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LocaleHeader } from "@/components/storefront/locale-header";
+import { PlayerContent } from "@/components/storefront/player-content";
 import { getMessages, useLocale } from "@/lib/i18n";
 import { ApiError, fetchMyCourses, type CourseSummary } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
@@ -16,11 +18,13 @@ type LoadState =
  * Authenticated landing page for the post-magic-link bounce (design doc §9:
  * /my-courses). The API is the only gate: if there is no valid session cookie
  * the request 401s and this page shows the sign-in prompt — hiding it in the
- * UI would never be a security control.
+ * UI would never be a security control. When the URL carries ?course=<slug>
+ * the lesson player is swapped in client-side (no [slug] route is used).
  */
-export default function MyCoursesPage() {
+function MyCoursesView() {
   const locale = useLocale();
   const t = getMessages(locale).myCourses;
+  const detailSlug = useSearchParams().get("course");
   const [state, setState] = useState<LoadState>({ status: "loading" });
 
   useEffect(() => {
@@ -41,6 +45,10 @@ export default function MyCoursesPage() {
       cancelled = true;
     };
   }, [t]);
+
+  if (detailSlug) {
+    return <PlayerContent slug={detailSlug} />;
+  }
 
   return (
     <>
@@ -88,11 +96,25 @@ export default function MyCoursesPage() {
                     {course.summary}
                   </p>
                 )}
+                <Link
+                  href={`/my-courses?course=${encodeURIComponent(course.slug)}`}
+                  className="btn mt-4 inline-block"
+                >
+                  {t.watch}
+                </Link>
               </li>
             ))}
           </ul>
         )}
       </main>
     </>
+  );
+}
+
+export default function MyCoursesPage() {
+  return (
+    <Suspense fallback={null}>
+      <MyCoursesView />
+    </Suspense>
   );
 }

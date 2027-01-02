@@ -12,7 +12,7 @@ public sealed class CatalogService(IDbConnectionFactory connectionFactory)
         using var connection = connectionFactory.CreateOpenConnection();
         var rows = await connection.QueryAsync<CourseSummaryDto>(
             """
-            SELECT id, slug, title, summary, level, price_cents, currency
+            SELECT id, slug, title, summary, level, price_cents AS "PriceCents", currency
             FROM courses
             WHERE published
             ORDER BY sort_order, title
@@ -26,7 +26,7 @@ public sealed class CatalogService(IDbConnectionFactory connectionFactory)
         using var connection = connectionFactory.CreateOpenConnection();
         var course = await connection.QueryFirstOrDefaultAsync<CourseDetailRow?>(
             """
-            SELECT id, slug, title, summary, description, level, price_cents, currency
+            SELECT id, slug, title, summary, description, level, price_cents AS "PriceCents", currency
             FROM courses
             WHERE published AND slug = @slug
             """,
@@ -40,7 +40,7 @@ public sealed class CatalogService(IDbConnectionFactory connectionFactory)
         // Lesson titles only — never expose Stream asset ids on public endpoints (architecture rule 4).
         var lessons = await connection.QueryAsync<LessonDto>(
             """
-            SELECT id, title, position, duration_seconds
+            SELECT id, title, position, duration_seconds AS "DurationSeconds"
             FROM lessons
             WHERE course_id = @courseId AND is_published
             ORDER BY position

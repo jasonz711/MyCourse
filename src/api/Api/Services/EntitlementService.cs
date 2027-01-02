@@ -15,7 +15,7 @@ public sealed class EntitlementService(IDbConnectionFactory connectionFactory)
         using var connection = connectionFactory.CreateOpenConnection();
         var rows = await connection.QueryAsync<CourseSummaryDto>(
             """
-            SELECT c.id, c.slug, c.title, c.summary, c.level, c.price_cents, c.currency
+            SELECT c.id, c.slug, c.title, c.summary, c.level, c.price_cents AS "PriceCents", c.currency
             FROM courses c
             WHERE c.published
               AND EXISTS (
@@ -65,8 +65,8 @@ public sealed class EntitlementService(IDbConnectionFactory connectionFactory)
         using var connection = connectionFactory.CreateOpenConnection();
         var rows = await connection.QueryAsync<OwnedLessonDto>(
             """
-            SELECT l.id, l.title, l.position, l.duration_seconds,
-                   (l.stream_asset_id IS NOT NULL) AS has_video
+            SELECT l.id, l.title, l.position, l.duration_seconds AS "DurationSeconds",
+                   (l.stream_asset_id IS NOT NULL) AS "HasVideo"
             FROM lessons l
             JOIN courses c ON c.id = l.course_id
             WHERE c.slug = @courseSlug

@@ -14,3 +14,17 @@ export function formatPrice(cents: number, currency = "AUD"): string {
     maximumFractionDigits: 2,
   }).format(cents / 100);
 }
+
+/**
+ * Formats a duration in seconds as m:ss or h:mm:ss, e.g. 930 -> "15:30".
+ * Returns an empty string when the duration is unknown.
+ */
+export function formatDuration(totalSeconds: number | null | undefined): string {
+  if (totalSeconds == null || totalSeconds < 0) return "";
+  const seconds = Math.floor(totalSeconds);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = String(seconds % 60).padStart(2, "0");
+  if (hours > 0) return `${hours}:${String(minutes).padStart(2, "0")}:${secs}`;
+  return `${minutes}:${secs}`;
+}

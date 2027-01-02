@@ -1,12 +1,22 @@
+import Link from "next/link";
 import { fetchPublishedCourses, type CourseSummary } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { PLACEHOLDER_COURSES } from "./placeholder-courses";
 
-function CourseRow({ course }: { course: CourseSummary }) {
+function CourseRow({ course, isPlaceholder }: { course: CourseSummary; isPlaceholder: boolean }) {
   return (
     <tr className="transition-colors hover:bg-hl-soft [&:last-child_td]:border-b-0">
       <td className="border-b border-line px-[22px] py-5 align-middle">
-        <span className="font-serif text-[19px]">{course.title}</span>
+        {isPlaceholder ? (
+          <span className="font-serif text-[19px]">{course.title}</span>
+        ) : (
+          <Link
+            href={`/courses?course=${encodeURIComponent(course.slug)}`}
+            className="font-serif text-[19px] underline decoration-line underline-offset-4 hover:decoration-ink"
+          >
+            {course.title}
+          </Link>
+        )}
         <p className="mt-1 max-w-[46ch] text-[13.5px] text-ink-soft">
           {course.summary}
         </p>
@@ -56,7 +66,7 @@ export async function CoursesSection() {
           <table className="w-full border-collapse">
             <tbody>
               {courses.map((course) => (
-                <CourseRow key={course.id} course={course} />
+                <CourseRow key={course.id} course={course} isPlaceholder={PLACEHOLDER_COURSES.some((p) => p.id === course.id)} />
               ))}
             </tbody>
           </table>

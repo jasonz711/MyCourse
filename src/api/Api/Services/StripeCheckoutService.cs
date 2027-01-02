@@ -22,7 +22,7 @@ public sealed class StripeCheckoutService(HttpClient httpClient, IOptions<Stripe
 
         var course = await connectionFactory.CreateOpenConnection().QueryFirstOrDefaultAsync<CourseRow?>(
             """
-            SELECT id, slug, title, price_cents, currency, stripe_price_id
+            SELECT id, slug, title, price_cents AS "PriceCents", currency, stripe_price_id AS "StripePriceId"
             FROM courses
             WHERE published AND slug = @slug
             """,
