@@ -20,7 +20,7 @@ public static class AdminEndpoints
             var rows = await connection.QueryAsync<AdminCourseRow>(
                 """
                 SELECT id, slug, title, summary, description, level, price_cents AS "PriceCents", currency,
-                       stripe_price_id AS "StripePriceId", published, sort_order, created_at AS "CreatedAt", updated_at AS "UpdatedAt"
+                       stripe_price_id AS "StripePriceId", published, sort_order AS "SortOrder", created_at AS "CreatedAt", updated_at AS "UpdatedAt"
                 FROM courses
                 ORDER BY sort_order, created_at
                 """);
@@ -408,9 +408,9 @@ public static class AdminEndpoints
     private sealed record AdminCourseRow(
         Guid Id, string Slug, string Title, string Summary, string Description,
         string Level, int PriceCents, string Currency, string? StripePriceId,
-        bool Published, int SortOrder, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+        bool Published, int SortOrder, DateTime CreatedAt, DateTime UpdatedAt);
 
-    private sealed record StudentRow(Guid UserId, string Email, string? Name, DateTimeOffset PurchasedAt);
+    private sealed record StudentRow(Guid UserId, string Email, string? Name, DateTime PurchasedAt);
     private sealed record LessonRow(Guid Id, string Title, int Position, string? StreamAssetId);
 
     private sealed record CourseRow(string Slug, string Title, string Summary, string Description, int PriceCents, string Currency, string? StripePriceId);

@@ -47,7 +47,7 @@ public sealed record LessonCreateRequest(string Title, int Position);
 
 public sealed record LessonUpdateRequest(string Title, int Position);
 
-public sealed record StudentDto(Guid UserId, string Email, string? Name, DateTimeOffset PurchasedAt);
+public sealed record StudentDto(Guid UserId, string Email, string? Name, DateTime PurchasedAt);
 
 /// <summary>One-time Cloudflare Stream direct-upload ticket (design doc §4.3 / §7.1).</summary>
 public sealed record VideoUploadTicketDto(string AssetId, string UploadUrl, int MaxDurationSeconds);
