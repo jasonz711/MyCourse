@@ -8,7 +8,7 @@ import type { Messages } from "@/lib/i18n";
 import { loadSession, signOutAndClear, useSession } from "@/lib/session";
 
 export function SiteHeader({ messages }: { messages: Messages }) {
-  const { status } = useSession();
+  const { status, me } = useSession();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -58,6 +58,11 @@ export function SiteHeader({ messages }: { messages: Messages }) {
           ) : (
             <Link href="/login" className="text-ink-soft hover:text-ink">
               {messages.nav.signIn}
+            </Link>
+          )}
+          {me?.role === "admin" && (
+            <Link href="/admin" className="text-ink-soft hover:text-ink">
+              {messages.nav.admin}
             </Link>
           )}
         </nav>

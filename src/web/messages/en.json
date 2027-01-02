@@ -4,7 +4,8 @@
     "about": "About",
     "signIn": "Sign in",
     "myCourses": "My courses",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "admin": "Admin"
   },
   "footer": {
     "privacy": "Privacy",
