@@ -11,7 +11,7 @@ function CourseRow({ course, isPlaceholder }: { course: CourseSummary; isPlaceho
           <span className="font-serif text-[19px]">{course.title}</span>
         ) : (
           <Link
-            href={`/courses?course=${encodeURIComponent(course.slug)}`}
+            href={`/courses/${encodeURIComponent(course.slug)}`}
             className="font-serif text-[19px] underline decoration-line underline-offset-4 hover:decoration-ink"
           >
             {course.title}

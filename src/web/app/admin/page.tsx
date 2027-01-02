@@ -1,11 +1,9 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminGate } from "@/components/admin/admin-gate";
 import { CourseForm } from "@/components/admin/course-form";
-import { AdminCourseEditorPageContent } from "@/components/admin/course-editor-content";
 import { getMessages, useLocale } from "@/lib/i18n";
 import {
   adminCreateCourse,
@@ -19,8 +17,8 @@ import { formatPrice } from "@/lib/format";
 /**
  * Admin course list + create form. Every mutation goes through the typed
  * client; the API re-checks the admin role per request (architecture rule 1).
- * When the URL carries ?course=<id> the lesson editor is swapped in
- * client-side (no [id] route is used).
+ * Each course's lesson editor lives at its own dynamic route
+ * (/admin/courses/<id>) so URLs are shareable.
  */
 function AdminCourseList() {
   const locale = useLocale();
@@ -114,7 +112,7 @@ function AdminCourseList() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3 text-[13.5px]">
-                  <Link href={`/admin?course=${course.id}`} className="underline">
+                  <Link href={`/admin/courses/${encodeURIComponent(course.id)}`} className="underline">
                     {t.open}
                   </Link>
                   {!course.published && (
@@ -156,22 +154,10 @@ function AdminCourseList() {
   );
 }
 
-function AdminHome() {
-  const courseId = useSearchParams().get("course");
-  if (courseId) {
-    return <AdminCourseEditorPageContent courseId={courseId} />;
-  }
+export default function AdminPage() {
   return (
     <AdminGate>
       <AdminCourseList />
     </AdminGate>
-  );
-}
-
-export default function AdminPage() {
-  return (
-    <Suspense fallback={null}>
-      <AdminHome />
-    </Suspense>
   );
 }

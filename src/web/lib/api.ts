@@ -161,7 +161,7 @@ export function createCheckoutSession(courseSlug: string): Promise<CheckoutSessi
   });
 }
 
-/** Shape of GET /api/v1/billing/return (design doc §4.1). */
+/** Shape of GET /api/v1/billing/return/{session_id} (design doc §4.1). */
 export interface CheckoutReturn {
   session_id: string;
   status: string;
@@ -174,8 +174,7 @@ export interface CheckoutReturn {
  * Reporting only — the webhook alone grants entitlement (architecture rule 2).
  */
 export function fetchCheckoutReturn(sessionId: string): Promise<CheckoutReturn> {
-  const query = new URLSearchParams({ session_id: sessionId });
-  return request<CheckoutReturn>(`/api/v1/billing/return?${query.toString()}`, {
+  return request<CheckoutReturn>(`/api/v1/billing/return/${encodeURIComponent(sessionId)}`, {
     cache: "no-store",
   });
 }

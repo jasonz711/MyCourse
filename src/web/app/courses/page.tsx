@@ -1,11 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LocaleHeader } from "@/components/storefront/locale-header";
 import { LocaleFooter } from "@/components/storefront/locale-footer";
-import { CourseDetailContent } from "@/components/storefront/course-detail-content";
 import { getMessages, useLocale } from "@/lib/i18n";
 import { fetchPublishedCourses, type CourseSummary } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
@@ -16,14 +14,13 @@ type LoadState =
   | { status: "error" };
 
 /**
- * Storefront catalog (/courses). When the URL carries ?course=<slug> the
- * dynamic segment is resolved client-side by swapping in the detail view —
- * no [slug] route is used (the user asked for query strings instead).
+ * Storefront catalog (/courses, design doc §8.1). Lists published courses;
+ * each course detail lives at its own dynamic route (/courses/[slug]) so
+ * URLs are shareable and crawlable.
  */
 function CatalogView() {
   const locale = useLocale();
   const t = getMessages(locale).courses;
-  const detailSlug = useSearchParams().get("course");
   const [state, setState] = useState<LoadState>({ status: "loading" });
 
   useEffect(() => {
@@ -39,10 +36,6 @@ function CatalogView() {
       cancelled = true;
     };
   }, []);
-
-  if (detailSlug) {
-    return <CourseDetailContent slug={detailSlug} />;
-  }
 
   return (
     <>
@@ -84,7 +77,7 @@ function CatalogView() {
                   </p>
                 )}
                 <Link
-                  href={`/courses?course=${encodeURIComponent(course.slug)}`}
+                  href={`/courses/${encodeURIComponent(course.slug)}`}
                   className="btn mt-4 inline-block"
                 >
                   {t.view}
@@ -100,9 +93,5 @@ function CatalogView() {
 }
 
 export default function CoursesPage() {
-  return (
-    <Suspense fallback={null}>
-      <CatalogView />
-    </Suspense>
-  );
+  return <CatalogView />;
 }

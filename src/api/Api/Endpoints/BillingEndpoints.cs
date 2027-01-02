@@ -52,14 +52,11 @@ public static class BillingEndpoints
 
         // Public return page: shows order status after Stripe redirect. Never grants entitlement here
         // (architecture rule 2 — only the webhook does); it merely reports session state.
-        group.MapGet("/return", async (string? session_id, StripeCheckoutService checkout, CancellationToken cancellationToken) =>
+        // The session id is a path segment (dynamic-segments routing); the route guarantees
+        // it is non-empty, so no missing-parameter branch is needed.
+        group.MapGet("/return/{sessionId}", async (string sessionId, StripeCheckoutService checkout, CancellationToken cancellationToken) =>
         {
-            if (string.IsNullOrWhiteSpace(session_id))
-            {
-                throw new ApiException(StatusCodes.Status400BadRequest, ApiErrorCodes.Validation, "session_id is required.");
-            }
-
-            var status = await checkout.GetSessionAsync(session_id, cancellationToken);
+            var status = await checkout.GetSessionAsync(sessionId, cancellationToken);
             return status is null
                 ? Results.Json(new ApiErrorResponse(new ApiError(ApiErrorCodes.NotFound, "Session not found.")), statusCode: StatusCodes.Status404NotFound)
                 : Results.Ok(status);
